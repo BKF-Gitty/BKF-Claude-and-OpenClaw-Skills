@@ -2,7 +2,7 @@
 /.clawhub/
 /.clawdhub/
 **/openclaw-*-audit-*.md
-**/sentinel-*-audit-*.md
+**/agent-*-audit-*.md
 **/openclaw-maintainer-issue-*.md
 *.bak
 *.tmp

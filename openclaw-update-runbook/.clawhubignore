@@ -3,6 +3,6 @@
 /.clawdhub/
 openclaw-maintainer-issue-*.md
 openclaw-*-audit-*.md
-sentinel-*-audit-*.md
+agent-*-audit-*.md
 *.bak
 *.tmp

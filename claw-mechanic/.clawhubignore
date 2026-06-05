@@ -1,0 +1,8 @@
+/.git/
+/.clawhub/
+/.clawdhub/
+openclaw-maintainer-issue-*.md
+openclaw-*-audit-*.md
+agent-*-audit-*.md
+*.bak
+*.tmp
