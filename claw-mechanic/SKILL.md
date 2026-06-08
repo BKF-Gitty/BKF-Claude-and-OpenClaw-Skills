@@ -1,6 +1,6 @@
 ---
 name: claw-mechanic
-description: Diagnose, audit, and repair OpenClaw hosts when an agent, gateway, plugin, cron, model route, memory engine, channel, approval policy, or update looks broken, expensive, slow, looping, stale, or misconfigured. Use for focused OpenClaw health checks, post-update triage, plugin update verification, local/self-hosted model wiring audits, cron timeout/root-cause work, exec approval/reviewer problems, and rectification plans that need live proof against openclaw.ai docs instead of guesses.
+description: Diagnose, audit, and repair OpenClaw hosts when an agent, gateway, plugin, cron, model route, memory engine, channel, approval policy, or update looks broken, expensive, slow, looping, stale, or misconfigured. Use for focused OpenClaw health checks, post-update triage, plugin update verification, model provider/API wiring audits, cron timeout/root-cause work, exec approval/reviewer problems, and rectification plans that need live proof against openclaw.ai docs instead of guesses.
 ---
 
 # Claw Mechanic
@@ -74,7 +74,7 @@ For broad, mixed, or post-update symptoms, skim [references/root-failure-taxonom
    - Use `openclaw plugins update <id> --dry-run` before plugin updates; inspect plugin status again after updating.
    - Never batch-rewrite the whole `openclaw.json` unless replacement is explicitly intended. Use key-level config edits or Gateway `config.patch` with validation, and restart only when the touched keys require it.
    - Use `openclaw cron edit` for supported cron fields. When using Gateway RPC for payload fields not exposed by CLI, confirm method shape against current docs or `gateway call` help, back up cron state, include `payload.kind: "agentTurn"` when patching payload fields, and verify with `cron show/list`.
-   - For local model providers, preserve existing provider IDs and aliases. Add missing no-thinking/fast variants without duplicating gateways or replacing working endpoints.
+   - For model providers or custom routes, preserve existing provider IDs and aliases. Add missing no-thinking/fast variants without duplicating gateways or replacing working endpoints.
    - For expensive crons, prefer fast/no-thinking local routes and `--light-context` when the job does not need full workspace bootstrap.
 
 6. Verify and report.
@@ -107,8 +107,8 @@ Use this shape when the user asks for a plan rather than immediate repair:
 - Remote macOS SSH often has a tiny PATH. Locate `/opt/homebrew/bin/openclaw`, `/opt/homebrew/opt/node/bin`, or `~/.local/bin/openclaw` and prepend them explicitly.
 - One gateway means one managed listener on the configured port. Do not leave detached duplicate gateway processes behind.
 - Cron cost problems often come from both model routing and bootstrap context. Fix model refs and check `lightContext`.
-- Local model API proof should include Node/undici-style probes, not only `curl`, because the gateway uses Node.
-- Embedding/rerank health can be independent from chat health on the same LiteLLM host; do not mark retrieval broken just because chat groups fail.
+- Model API proof should include Node/undici-style probes, not only `curl`, when OpenClaw reaches the route through Node.
+- Embedding/rerank health can be independent from chat health on the same provider, local backend, or OpenAI-compatible gateway; do not mark retrieval broken just because chat routes fail.
 - SecretRef cleanup is not complete until generated per-agent model catalogs and unresolved refs are clean.
 - Agent workspaces are default working directories, not sandboxes; verify sandbox mode before trusting filesystem isolation.
 - Silent channel failures often come from access policy, mention gating, delivery mode, or tool allowlists rather than model failure.

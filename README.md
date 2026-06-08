@@ -8,7 +8,7 @@ A small collection of generic, reusable agent skills. Each skill lives in its ow
 |---|---|
 | [prompt-amplifier](./prompt-amplifier) | Reframes terse task prompts into well-specified ones in one batched turn, then waits for the user's answer before executing. |
 | [openclaw-update-runbook](./openclaw-update-runbook) | Guides OpenClaw update audits, post-update diagnosis, service/plugin drift checks, model-route verification, and sanitized handoff notes. |
-| [claw-mechanic](./claw-mechanic) | Diagnoses and repairs OpenClaw hosts with focused or full audits, local model checks, cron cost control, approval triage, and clear escalation paths. |
+| [claw-mechanic](./claw-mechanic) | Diagnoses and repairs OpenClaw hosts with focused or full audits, model/API route checks, cron cost control, approval triage, and clear escalation paths. |
 
 ## Installing a Skill
 

@@ -12,7 +12,7 @@ Use this reference when the quick workflow points at a specific subsystem. Keep 
 - Secrets: `https://docs.openclaw.ai/cli/secrets`
 - Exec approvals: `https://docs.openclaw.ai/tools/exec-approvals`
 - Gateway APIs/config: `https://docs.openclaw.ai/gateway/configuration`
-- Discord channel behavior: `https://docs.openclaw.ai/channels/discord`
+- Channel behavior: check the relevant OpenClaw channel docs under `https://docs.openclaw.ai/channels/`
 
 Docs source order:
 - Record `openclaw --version` first so version drift is visible.
@@ -120,7 +120,7 @@ Fix pattern:
 - If multiple auth profiles exist for a provider, inspect effective profile order and recent auth errors before blaming the model backend. Pin intended profile order when OAuth/API-key rotation would make routing nondeterministic.
 - Move provider API keys to SecretRefs where supported.
 - Backup and regenerate/archive stale generated model catalogs only after confirming top-level config resolves providers.
-- Treat retrieval separately: embedding/rerank may be healthy even when chat groups on the same backend return 502.
+- Treat retrieval separately: embedding/rerank may be healthy even when chat routes on the same provider, gateway, or local backend fail.
 
 ## Cron And Looping
 
@@ -188,41 +188,46 @@ Fix pattern:
 Symptoms:
 - Memory unavailable, embedding probes fail, context plugin falls back, or prompts are huge.
 - Lossless/other context engine loaded but model overrides are denied.
+- Context-engine logs show missing transcript/checkpoint/frontier warnings for generated maintenance, recall, dreaming, cron, or subagent sessions.
 
 Look:
 - `openclaw memory status --deep --json`
 - gateway logs for `context-engine`, `lcm`, `embeddingProbe`, `semanticAvailable`, `vector`, `FTS`
 - plugin config under `plugins.entries.<id>`
+- plugin-owned state metadata, such as active conversation/session-key counts, without reading raw message bodies or secrets
 
 Fix pattern:
 - Verify all agents, not just `main`.
 - Confirm provider, model, vector dimensions, semantic availability, and FTS.
 - For context-engine plugins, ensure summary/expansion models are allowed by plugin `llm`/`subagent` override policy.
+- If generated low-value sessions are noisy, use the plugin's documented ignore/stateless session patterns when supported, and keep productive channel sessions enabled.
+- If plugin-owned state is already polluted, back up the plugin database/state first, prefer archiving or retiring generated active rows over deleting raw history, then restart and verify no new warnings.
+- `openclaw sessions cleanup` repairs OpenClaw session stores/transcripts; do not assume it cleans plugin-owned context databases.
 - If crons are noisy, ignore cron sessions in context-engine config when supported and use cron `lightContext`.
 
 ## Channels And Messaging
 
 Symptoms:
-- Discord/Telegram connected but agents cannot reply or explicit channel actions fail.
+- A messaging channel is connected but agents cannot reply or explicit channel actions fail.
 - Doctor says channel token missing, but live channel status is connected.
-- Discord shows typing or model usage but no visible post.
-- DMs, guild channels, or bot-to-bot messages behave differently than expected.
+- The channel shows typing/presence/logged model usage but no visible post.
+- Direct messages, group/guild/workspace/channel threads, or bot-to-bot messages behave differently than expected.
 
 Look:
 - `openclaw channels status --deep --json`
 - `tools.profile`, `tools.allow`, `tools.alsoAllow`, `tools.byProvider`
 - service-env files when doctor shell lacks channel env vars
-- channel config for DM policy, group/guild/channel allowlists, `requireMention`, delivery mode, bindings, and bot-authored message policy
-- for Discord, prefer numeric guild/channel IDs when using permission probes; slug keys can match at runtime while probes cannot fully verify permissions
+- channel config for direct-message policy, group/server/workspace/channel allowlists, mention requirements, delivery mode, bindings, and bot-authored message policy
+- for platforms with stable numeric IDs, prefer those IDs in permission probes; display names or slugs can match at runtime while probes cannot fully verify permissions
 
 Fix pattern:
 - Trust live channel status over a bare diagnostic shell if the service has env tokens available.
 - If channel-routed agents lack the message tool, add a narrow `tools.alsoAllow: ["message"]` instead of replacing `tools.allow`.
-- For Discord, check `dmPolicy`, `allowFrom`, `groupPolicy`, guild/channel allowlists, and `requireMention` before treating silence as a model failure.
+- For platform-specific message gating, check direct-message policy, sender allowlists, group/server/workspace/channel allowlists, and mention requirements before treating silence as a model failure.
 - If typing/log usage occurs but nothing posts, check ambient room settings and `messages.groupChat.visibleReplies: "message_tool"` before fixing delivery.
-- Bot-authored Discord messages are ignored by default; when inter-agent bot traffic is intentional, use explicit `allowBots` policy plus loop protection, or separate bot accounts.
-- In rescue/failover or multi-gateway setups, verify no two live processes are trying to own the same Discord bot token.
-- Keep group/DM policies explicit and verify connected accounts after restart.
+- Some adapters ignore bot-authored messages by default; when inter-agent bot traffic is intentional, use explicit bot-allow policy plus loop protection, or separate bot/service accounts.
+- In rescue/failover or multi-gateway setups, verify no two live processes are trying to own the same channel token, account, webhook, or bot identity.
+- Keep direct/group policies explicit and verify connected accounts after restart.
 
 ## Security And Auth
 

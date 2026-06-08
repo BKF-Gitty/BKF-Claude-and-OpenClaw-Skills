@@ -78,7 +78,7 @@ docker ps --format '{{.Names}} {{.Image}} {{.Ports}}' | rg -i openclaw
 | Auth profile ordering | unknown |
 | Secrets provider type/name | unknown |
 | Channel-to-agent bindings | unknown |
-| Discord/Telegram/Slack policy shape | unknown |
+| Messaging channel policy shape | unknown |
 | Approval policy and reviewer route | unknown |
 | Plugin slot assignments | unknown |
 | `gateway.reload` mode | unknown |

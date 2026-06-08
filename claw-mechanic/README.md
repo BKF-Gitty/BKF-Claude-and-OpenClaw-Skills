@@ -18,7 +18,7 @@ Install or copy the whole folder so `SKILL.md`, `references/`, and `agents/` sta
 
 - choosing focused versus full OpenClaw audits
 - finding gateway, service-manager, config, plugin, cron, task, model, memory, channel, approval, and security failures
-- confirming local or self-hosted model APIs, including embedding and reranker routes
+- confirming hosted, local, or self-hosted model APIs, including embedding and reranker routes
 - reducing expensive cron or agent loops by proving model routes, light context, approval policy, and run history
 - repairing only the failing layer, then verifying with live checks
 - preserving a redacted handoff bundle when no single root cause is found
@@ -41,7 +41,7 @@ The main entry point is:
 
 ## How to use
 
-Invoke the skill when an OpenClaw host is slow, looping, costly, stale, broken after update, or behaving differently across cron, channels, memory, local models, plugins, or approvals.
+Invoke the skill when an OpenClaw host is slow, looping, costly, stale, broken after update, or behaving differently across cron, channels, memory, model routes, plugins, or approvals.
 
 Use a focused audit when the user names one failing subsystem. Use a full audit when the symptom spans layers, follows an update, involves unexpected cost, or the first baseline shows cross-layer drift.
 
@@ -58,4 +58,4 @@ Contribution style:
 
 ## Suggested catalog description
 
-OpenClaw diagnostic and repair skill for focused triage, full audits, plugin/update checks, cron/model cost control, local model API verification, approvals, memory, and clear escalation paths.
+OpenClaw diagnostic and repair skill for focused triage, full audits, plugin/update checks, cron/model cost control, model API verification, approvals, memory, and clear escalation paths.

@@ -175,7 +175,7 @@ Mechanic move: separate retrieval health from chat health. Wire embeddings/reran
 
 ## 12. External Backend Or Network Failure
 
-Root failure: OpenClaw is configured correctly but a provider, LiteLLM server, local model API, Discord/Telegram, GitHub, npm registry, firewall, VPN, or DNS layer is failing.
+Root failure: OpenClaw is configured correctly but a model provider, model gateway, self-hosted/local model API, messaging channel provider, GitHub, npm registry, firewall, VPN, or DNS layer is failing.
 
 Typical tells:
 - Catalog/model list succeeds but completions return 5xx or timeout.
