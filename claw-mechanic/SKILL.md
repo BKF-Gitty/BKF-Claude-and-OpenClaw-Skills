@@ -61,11 +61,11 @@ For broad, mixed, or post-update symptoms, skim [references/root-failure-taxonom
 4. Branch to the likely subsystem.
    - If symptoms are noisy, expensive, or post-update, classify them with the root-failure taxonomy before choosing a subsystem checklist.
    - Plugins/update: prove installed versions, install roots, dependency status, and whether bundled/global/ClawHub copies are shadowing each other.
-   - Gateway/service/config: prove one managed listener, correct service user, config path, reload mode, health, and channel connection state after restarts.
+   - Gateway/service/config: prove one managed listener, correct service user, config path, runtime binary, reload mode, health, and channel connection state after restarts.
    - Models: verify provider IDs, allowlist aliases, exact model names, SecretRefs, direct endpoint reachability, and an OpenClaw agent smoke with `fallbackUsed=false`.
    - Memory/context: run `openclaw memory status --deep`; verify embeddings, vector dims, FTS, context-engine plugin load, and model override permissions.
-   - Cron: count payload models/fallbacks, identify disabled vs enabled jobs, inspect recent run history, check `lightContext`, and avoid flattening intentionally different job classes.
-   - Approvals: run `openclaw exec-policy show --json` and `openclaw approvals get --gateway --json`; verify effective `ask`, `security`, reviewer model, safeBins, and reviewer timeouts.
+   - Cron: count payload models/fallbacks, identify disabled vs enabled jobs, inspect recent run history, check `lightContext`, identify deterministic agent-turn jobs that should be command cron jobs, and avoid flattening intentionally different job classes.
+   - Approvals: run `openclaw exec-policy show --json` and `openclaw approvals get --gateway --json`; verify effective `ask`, `security`, reviewer model, route latency versus timeout, allowlist entries, safeBins, and reviewer timeouts.
    - Channels: use live `channels status --deep`; distinguish diagnostic-shell missing env vars from service-env tokens that are actually available.
    - Secrets/security: use `secrets audit`, `security audit`, and live HTTP auth probes. Treat "HTTP APIs reachable without auth" as unconfirmed until an unauthenticated call actually succeeds.
 
@@ -73,7 +73,7 @@ For broad, mixed, or post-update symptoms, skim [references/root-failure-taxonom
    - Use `openclaw doctor --fix --non-interactive --no-workspace-suggestions` only when doctor reports safe migrations/normalizations and the user has approved repair.
    - Use `openclaw plugins update <id> --dry-run` before plugin updates; inspect plugin status again after updating.
    - Never batch-rewrite the whole `openclaw.json` unless replacement is explicitly intended. Use key-level config edits or Gateway `config.patch` with validation, and restart only when the touched keys require it.
-   - Use `openclaw cron edit` for supported cron fields. When using Gateway RPC for payload fields not exposed by CLI, confirm method shape against current docs or `gateway call` help, back up cron state, include `payload.kind: "agentTurn"` when patching payload fields, and verify with `cron show/list`.
+   - Use `openclaw cron edit` for supported cron fields. For deterministic scripts or probes, prefer `cron edit <id> --command-argv ...` or `--command ...` so the Gateway scheduler runs bounded admin-authored automation without starting an isolated agent/model turn. When using Gateway RPC for payload fields not exposed by CLI, confirm method shape against current docs or `gateway call` help, back up cron state, include the intended `payload.kind`, and verify with `cron show/list`.
    - For model providers or custom routes, preserve existing provider IDs and aliases. Add missing no-thinking/fast variants without duplicating gateways or replacing working endpoints.
    - For expensive crons, prefer fast/no-thinking local routes and `--light-context` when the job does not need full workspace bootstrap.
 
@@ -106,7 +106,9 @@ Use this shape when the user asks for a plan rather than immediate repair:
 - A clean `plugins doctor` is necessary but not sufficient; still check tasks, cron, model smokes, and logs.
 - Remote macOS SSH often has a tiny PATH. Locate `/opt/homebrew/bin/openclaw`, `/opt/homebrew/opt/node/bin`, or `~/.local/bin/openclaw` and prepend them explicitly.
 - One gateway means one managed listener on the configured port. Do not leave detached duplicate gateway processes behind.
+- Service reinstalls can change the runtime binary even when the version stays healthy. Re-prove channel/provider network reachability through the exact managed Node/Bun path, not only `curl` or the interactive shell.
 - Cron cost problems often come from both model routing and bootstrap context. Fix model refs and check `lightContext`.
+- Recurring command friction should usually be solved at the cron payload boundary: deterministic checks become command cron jobs; agent-turn crons keep only the tools and wrapper-path allowlists they actually need.
 - Model API proof should include Node/undici-style probes, not only `curl`, when OpenClaw reaches the route through Node.
 - Embedding/rerank health can be independent from chat health on the same provider, local backend, or OpenAI-compatible gateway; do not mark retrieval broken just because chat routes fail.
 - SecretRef cleanup is not complete until generated per-agent model catalogs and unresolved refs are clean.

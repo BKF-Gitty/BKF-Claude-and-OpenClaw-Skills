@@ -67,6 +67,7 @@ Fix pattern:
 - On systemd or other aggressive supervisors, invalid config can cause crash loops. Stop or rate-limit the service before repair when restart churn is burning API calls or secret-provider quota.
 - A single invalid binding can block gateway startup; after agent cleanup, check dangling `bindings` before reinstalling plugins or rotating tokens.
 - Immediately after restart, transient Control UI scope/pricing/readiness warnings can coexist with healthy channels and successful smokes; verify final health before classifying them as active failures.
+- If `gateway install --force`, package update, service repair, or PATH cleanup changes the managed runtime path, re-prove the exact runtime. Compare `gateway status --deep` ProgramArguments with a same-binary Node/Bun network probe for the affected channel/provider; a different interactive runtime or `curl` can succeed while the managed runtime times out.
 
 ## Plugins And Updates
 
@@ -141,9 +142,10 @@ Fix pattern:
 - Count `payload.model` and `payload.fallbacks` separately; per-job `fallbacks` replaces configured fallbacks.
 - Use `openclaw cron edit <id> --model <ref>` for primary model.
 - Use `openclaw cron edit <id> --light-context` for cheap isolated jobs that do not need full bootstrap.
+- Convert deterministic maintenance/probe jobs to command cron jobs with `openclaw cron edit <id> --command-argv '["/absolute/path/to/wrapper"]'` or `--command ...` when no model reasoning is needed. Command cron jobs run as admin-authored Gateway automation, not as model-visible `tools.exec`, so they avoid reviewer/approval churn while still recording cron history and delivery output.
 - If patching payload through `cron.update`, include `payload.kind: "agentTurn"`.
 - Avoid direct SQLite edits unless no CLI/RPC path exists; if used, backup first and verify through `cron get/list`.
-- Prefer deterministic wrapper scripts for recurring health/check jobs. The cron prompt should run one bounded script, return `NO_REPLY` on clean state, and let runner delivery handle real alerts. Before enabling, allowlist the wrapper path, run the script directly, then run `openclaw cron run <id> --wait --wait-timeout 10m --poll-interval 2s`; disable or roll back if the gateway restarts or the run errors.
+- For jobs that still need an agent to interpret results, prefer deterministic wrapper scripts over broad interpreter grants. The prompt should run one bounded script, return `NO_REPLY` on clean state, and let runner delivery handle real alerts. Before enabling, allowlist the wrapper path if the agent will call `tools.exec`, run the script directly, then run `openclaw cron run <id> --wait --wait-timeout 10m --poll-interval 2s`; disable or roll back if the gateway restarts or the run errors.
 - Do not treat a queued manual run as completed verification. Use `--wait` when supported, then confirm the specific run history/status reached a terminal `ok`.
 - Do not treat `NO_REPLY` plus `not-delivered` as failure by itself. Silent tokens intentionally suppress outbound delivery. Verify `status: ok`, `consecutiveErrors: 0`, and summary before fixing delivery.
 
@@ -180,8 +182,9 @@ Fix pattern:
 - Effective policy is the merge of requested `tools.exec.*` and host approvals.
 - `ask: on-miss` is not `ask: always`; frequent prompts often mean commands miss safeBins/allowlist.
 - Keep `safeBins` narrow. Interpreter/runtime tools and broad-behavior tools such as `python3`, `bash`, `node`, `jq`, `sed`, and `awk` should usually go through explicit allowlist/reviewer paths unless intentionally profiled.
-- When approval volume spikes, inspect actual command forms: chained shell, redirection, command substitution, wrappers, and unallowlisted scripts can all miss allowlist even with `ask: on-miss`. Prefer explicit script allowlists over broadening `safeBins`; run `openclaw security audit` after changing exec policy.
+- When approval volume spikes, inspect actual command forms: chained shell, redirection, command substitution, wrappers, and unallowlisted scripts can all miss allowlist even with `ask: on-miss`. Prefer command cron jobs for deterministic scheduled work, and explicit wrapper/script allowlists for agent turns that still require model reasoning; run `openclaw security audit` after changing exec policy.
 - Use a fast no-thinking reviewer model only after proving the model route responds reliably.
+- Compare reviewer route latency to `tools.exec.reviewer.timeoutMs`; a route that eventually succeeds after the timeout is still an approval-reviewer failure. Switch to a faster proven route before widening allowlists.
 
 ## Memory And Context Engine
 

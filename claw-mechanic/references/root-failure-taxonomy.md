@@ -33,10 +33,12 @@ Typical tells:
 - Health endpoint is up but the managed service is unloaded.
 - Restart/update output reports failure but a detached gateway is still serving.
 - Duplicate gateway processes or two listeners compete for the same role.
+- A service reinstall changes the managed Node/Bun path and channels or providers fail only through the new runtime.
 
 Fast proof:
 - Compare service-manager status, process owner, listener port, `gateway status --deep`, and `/health`.
 - Confirm there is one intended managed listener.
+- Compare same-runtime network probes from the managed binary with `curl` and interactive-shell probes.
 
 Mechanic move: repair lifecycle ownership first. Restart through the intended manager and remove stale duplicate processes only when they are proven detached from the managed service.
 
@@ -128,10 +130,11 @@ Typical tells:
 
 Fast proof:
 - Count cron payload models/fallbacks by job class.
+- Identify deterministic shell/script jobs still stored as isolated agent turns; those are usually command cron candidates rather than approval-policy problems.
 - Inspect recent run history for affected jobs, not only job definitions.
 - Compare `sessionTarget`, persisted session keys, `lightContext`, task audit, and timeout lines.
 
-Mechanic move: patch the exact job class through supported cron edit or Gateway RPC. Do not flatten intentionally different cron routes into one model.
+Mechanic move: patch the exact job class through supported cron edit or Gateway RPC. Convert deterministic scheduled scripts to command cron jobs, and leave agent-turn crons only where model reasoning is required. Do not flatten intentionally different cron routes into one model.
 
 ## 9. Approval Policy Merge Failure
 
@@ -144,8 +147,9 @@ Typical tells:
 
 Fast proof:
 - Compare exec policy, gateway approval config, effective `ask`, safe bins, trusted dirs, reviewer model, reviewer timeout, and recent approval logs.
+- Check whether recurring approvals are really scheduled agent-turns running shell instructions; if so, fix the cron payload shape before widening exec policy.
 
-Mechanic move: make the effective policy explicit. Use a fast reviewer model for approval review, narrow safe bins carefully, and prove with one harmless command from the real working directory.
+Mechanic move: make the effective policy explicit. Use a fast reviewer model for approval review, narrow safe bins carefully, move deterministic scheduled commands to command cron jobs, and prove with one harmless command from the real working directory.
 
 ## 10. Channel Transport And Tool Policy Mismatch
 
